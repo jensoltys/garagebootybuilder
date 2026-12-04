@@ -18,7 +18,7 @@
 | **Progress** | Tape measurement charts, waist-to-hip ratio, an estimated one-rep max chart for each key lift, a quiet bodyweight line, and your session history. |
 | **Quests + XP** | 11 quests, levels every 150 XP, and five Georgia stages from Fresh Peach to Legendary Peach. Strength quests stay locked until week 7, so the first weeks are about showing up. |
 | **Georgia's Orchard** | One new piece on the hillside for every week you train, 48 hand-drawn pieces before the wildflowers take over. It only ever grows. |
-| **Extras** | A printable one-page checklist for each day, a walk or other-movement log, an easy Mat Day routine, form video links for every move, and backup and restore. |
+| **Extras** | A printable one-page checklist for each day, a walk or other-movement log, a "Not the garage today? Pick one" row with an easy Mat Day, a Living Room Day for a kettlebell, light dumbbells and a step box, and a workout-video log, form video links for every move, and backup and restore. |
 
 No streaks anywhere. Missed days don't cost you anything.
 

@@ -48,4 +48,5 @@ test('start weights are a multiple of the weight step, so the app shows the numb
 test('there is a low-battery session and a warm-up', () => {
   assert.ok(P.exercises.some(e => e.inLowSession), 'mark at least one exercise inLowSession');
   assert.ok(P.warmup.length > 0 && P.matDay.length > 0);
+  assert.ok(Array.isArray(P.homeDay) && P.homeDay.length > 0 && P.homeDay.every(m => typeof m === 'string' && m.trim()));
 });

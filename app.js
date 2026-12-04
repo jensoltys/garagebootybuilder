@@ -11,11 +11,12 @@
 const PROGRAM = window.GBB_PROGRAM;
 const STILL = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const STANDALONE = !!((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true);
-const XP_SESSION = 50, XP_WARM = 10, XP_COOL = 10, XP_MEASURE = 30, XP_MOVE = 15, XP_MAT = 25, XP_PIECE = 25;
+const XP_SESSION = 50, XP_WARM = 10, XP_COOL = 10, XP_MEASURE = 30, XP_MOVE = 15, XP_MAT = 25, XP_HOME = 25, XP_VIDEO = 25, XP_PIECE = 25;
 const XP_PER_LEVEL = 150;
 const QUESTS_SHOWN = 3;
 const WARMUP = PROGRAM.warmup;
 const MAT_DAY = PROGRAM.matDay;
+const HOME_DAY = PROGRAM.homeDay || [];
 const TRASH_TALK = [
   'Squats? In THIS economy? Fine, hip thrusts then.',
   'I grew on a tree. You’re growing a booty. Same energy.',
@@ -189,7 +190,7 @@ const todayISO = () => GBB.todayISO();
 const daysBetween = GBB.daysBetween;
 const completed = () => S.sessions.filter(s => s.Status === 'Completed');
 const liftSessions = () => completed().filter(s => ['A', 'B', 'C', 'Low'].includes(s['Day Type']));
-const moveSessions = () => completed().filter(s => ['Walk', 'Other', 'Mat'].includes(s['Day Type']));
+const moveSessions = () => completed().filter(s => ['Walk', 'Other', 'Mat', 'Home', 'Video'].includes(s['Day Type']));
 const today = () => GBB.decide({ sessions: S.sessions, game: S.game, exercises: S.exercises, today: todayISO() });
 // Orchard clock: distinct Mon-based calendar weeks holding >=1 lift session.
 // Independent of Program Start Date and streak-free: missed weeks add nothing
@@ -262,7 +263,7 @@ function totalXP() {
   let xp = 0;
   completed().forEach(s => {
     const lift = ['A', 'B', 'C', 'Low'].includes(s['Day Type']);
-    xp += (lift ? XP_SESSION : s['Day Type'] === 'Mat' ? XP_MAT : XP_MOVE) + (s['Warm-up Done'] ? XP_WARM : 0) + (s['Cool-down Done'] ? XP_COOL : 0);
+    xp += (lift ? XP_SESSION : s['Day Type'] === 'Mat' ? XP_MAT : s['Day Type'] === 'Home' ? XP_HOME : s['Day Type'] === 'Video' ? XP_VIDEO : XP_MOVE) + (s['Warm-up Done'] ? XP_WARM : 0) + (s['Cool-down Done'] ? XP_COOL : 0);
   });
   xp += S.measurements.length * XP_MEASURE;
   xp += trainedWeeks().length * XP_PIECE; // one orchard piece per trained week
@@ -685,7 +686,7 @@ function weekStripHTML() {
   const jsDay = new Date().getDay();
   const byDate = {};
   completed().forEach(s => { if (s.Date) (byDate[s.Date] = byDate[s.Date] || []).push(s['Day Type']); });
-  const word = t => ['A', 'B', 'C'].includes(t) ? 'Lift ' + t : t === 'Low' ? 'Low day' : t === 'Mat' ? 'Mat' : t === 'Walk' ? 'Walk' : 'Moved';
+  const word = t => ['A', 'B', 'C'].includes(t) ? 'Lift ' + t : t === 'Low' ? 'Low day' : t === 'Mat' ? 'Mat' : t === 'Home' ? 'Living rm' : t === 'Video' ? 'Video' : t === 'Walk' ? 'Walk' : 'Moved';
   return '<div class="week-strip">' + days.map((d, i) => {
     const dt = new Date(); dt.setDate(dt.getDate() - ((jsDay + 6) % 7) + i);
     const types = byDate[GBB.todayISO(dt)] || [];
@@ -694,6 +695,7 @@ function weekStripHTML() {
     return `<div class="day-chip ${i === (jsDay + 6) % 7 ? 'today' : ''} ${types.length ? 'done' : ''}"><div class="d">${d}</div><div class="w">${esc(w)}</div></div>`;
   }).join('') + '</div>'
   + '<div class="quiet-row" style="justify-content:flex-start;gap:.5rem;margin-top:.5rem">' + ['A', 'B', 'C'].map(l => `<button class="effort-btn" type="button" data-preview="${l}">See Day ${l}</button>`).join('') + '</div>'
+  + '<div class="quiet-row" style="justify-content:flex-start;gap:.5rem;margin-top:.5rem">' + (HOME_DAY.length ? '<button class="effort-btn" type="button" id="seeHome">See Living Room</button>' : '') + '<button class="effort-btn" type="button" id="seeMat">See Mat Day</button></div>'
   + '<p class="hint">Lift days rotate A, B, C by the sessions you actually do, so a missed day never gets skipped. Rest a day between lifts. Tap See Day A, B or C for the exercises and how-to videos.</p>';
 }
 
@@ -760,7 +762,14 @@ function renderHome(m) {
         <button class="btn big outline" type="button" id="oneBtn">Just one exercise</button>
       </div>
       <p class="hint">Just one exercise still counts as a session. Stop after it or keep going.</p>`}
-      <div class="quiet-row"><button class="quiet-link" type="button" id="printPeek">or print the checklist instead</button><button class="quiet-link" type="button" id="moveLog">log a walk / something else</button><button class="quiet-link" type="button" id="matLink">Mat Day routine</button></div>
+      <div class="quiet-row"><button class="quiet-link" type="button" id="printPeek">or print the checklist instead</button><button class="quiet-link" type="button" id="moveLog">log a walk / something else</button></div>
+      <div class="label" style="margin-top:1rem">Not the garage today? Pick one</div>
+      <div class="btns">
+        ${HOME_DAY.length ? '<button class="btn outline" type="button" id="homeLink">Living Room Day</button>' : ''}
+        <button class="btn outline" type="button" id="matLink">Mat Day</button>
+        <button class="btn outline" type="button" id="videoLink">Workout video</button>
+      </div>
+      <p class="hint">Living Room Day and Mat Day show you the moves first. Any of them counts as doing something today, and none of them moves your A-B-C order.</p>
     </section>
     <div>
       <div class="stat-row">
@@ -806,6 +815,14 @@ function renderHome(m) {
   if (td) td.onclick = () => { clearDraft(); S.coach = null; render(true); };
   const mlk = $('matLink');
   if (mlk) mlk.onclick = () => openMatModal();
+  const hlk = $('homeLink');
+  if (hlk) hlk.onclick = () => openHomeModal();
+  const vlk = $('videoLink');
+  if (vlk) vlk.onclick = () => openVideoModal();
+  const shm = $('seeHome');
+  if (shm) shm.onclick = () => openHomeModal();
+  const smt = $('seeMat');
+  if (smt) smt.onclick = () => openMatModal();
   const qm = $('questMore');
   if (qm) qm.onclick = () => { S.questsOpen = !S.questsOpen; const y = window.scrollY; render(true); window.scrollTo(0, y); const b = $('questMore'); if (b) b.focus(); };
   const ph = $('phoneHide');
@@ -1505,6 +1522,70 @@ function openMatModal() {
       render(true);
       checkQuestCelebrations();
     } catch (e) { const b = $('matSave'); if (b) b.disabled = false; toast('Save failed: ' + e.message); }
+  };
+}
+
+/* ---------- Living Room Day: kettlebell, light dumbbells and a step box, no garage ---------- */
+function openHomeModal() {
+  openOverlay(`
+    <div class="celeb-title">Living Room Day</div>
+    <div class="celeb-msg" style="margin-bottom:.4rem">For when the garage feels too far. Kettlebell, light dumbbells and your step box. Warm up once, do the kettlebell, box and dumbbell moves twice through, then stretch. About 25 minutes. Stop 2 to 3 reps before it gets hard, and rest as long as you like. Tap each one as you go. Skipping some still counts.</div>
+    <ul class="warm-list" id="homeList" style="text-align:left">${HOME_DAY.map((w, i) => `<li><label style="display:flex;gap:.6rem;align-items:flex-start;cursor:pointer"><input type="checkbox" data-hi="${i}" style="margin-top:.3rem;width:20px;height:20px;flex:none"><span>${esc(w)} · ${moveVideo(w)}</span></label></li>`).join('')}</ul>
+    <button class="btn big" type="button" id="homeSave">Living Room Day done (+${XP_HOME} XP)</button>
+    <p class="hint">Living Room Day never counts as a lift, so it never blocks one and never moves the A-B-C order.</p>
+  `);
+  $('homeSave').onclick = async () => {
+    const n = document.querySelectorAll('#homeList input:checked').length;
+    const date = todayISO();
+    $('homeSave').disabled = true;
+    try {
+      await atWrite('Workout Sessions', [{ fields: {
+        'Session': date + ' · Living Room Day', 'Date': date, 'Day Type': 'Home', 'Status': 'Completed',
+        'Duration (min)': 25, 'Notes': 'Living Room Day: ' + n + ' of ' + HOME_DAY.length + ' moves', 'XP Earned': XP_HOME
+      } }]);
+      await loadAll();
+      updateCharacter();
+      if (overlayOpen) await backOnce();
+      await celebrate({ title: 'Living Room Day done', msg: n + ' of ' + HOME_DAY.length + ' moves. +' + XP_HOME + ' XP. No garage, no problem.', size: 'small' });
+      render(true);
+      checkQuestCelebrations();
+    } catch (e) { const b = $('homeSave'); if (b) b.disabled = false; toast('Save failed: ' + e.message); }
+  };
+}
+
+/* ---------- Workout video: any follow-along video counts ---------- */
+function openVideoModal() {
+  openOverlay(`
+    <div class="celeb-title">Workout video</div>
+    <div class="celeb-msg" style="margin-bottom:.4rem">Did a follow-along video instead? It counts. Write down which one so you can find it again.</div>
+    <div class="form-grid" style="text-align:left">
+      <label style="grid-column:1/-1"><div class="label">Which video?</div><input type="text" id="vdWhat" maxlength="200" placeholder="video name, channel, or paste the link"></label>
+      <label><div class="label">Date</div><input type="date" id="vdDate" value="${todayISO()}"></label>
+      <label><div class="label">Minutes (optional)</div><input type="number" step="1" id="vdMins" inputmode="numeric"></label>
+    </div>
+    <button class="btn big" type="button" id="vdSave">Log it (+${XP_VIDEO} XP)</button>
+    <p class="hint">A workout video never counts as a lift, so it never blocks one and never moves the A-B-C order.</p>
+  `);
+  $('vdSave').onclick = async () => {
+    const what = ($('vdWhat').value || '').trim();
+    if (!what) { toast('Which video was it? A few words is fine.'); return; }
+    const date = $('vdDate').value;
+    if (!date) { toast('Pick a date.'); return; }
+    const mins = parseInt($('vdMins').value, 10);
+    $('vdSave').disabled = true;
+    try {
+      await atWrite('Workout Sessions', [{ fields: {
+        'Session': date + ' · Video', 'Date': date, 'Day Type': 'Video', 'Status': 'Completed',
+        ...(isNaN(mins) ? {} : { 'Duration (min)': mins }),
+        'Notes': 'Video: ' + what, 'XP Earned': XP_VIDEO
+      } }]);
+      await loadAll();
+      updateCharacter();
+      if (overlayOpen) await backOnce();
+      await celebrate({ title: 'Video logged', msg: what.slice(0, 60) + ' on ' + date + '. +' + XP_VIDEO + ' XP. You showed up, and that counts.', size: 'small' });
+      render(true);
+      checkQuestCelebrations();
+    } catch (e) { const b = $('vdSave'); if (b) b.disabled = false; toast('Save failed: ' + e.message); }
   };
 }
 
