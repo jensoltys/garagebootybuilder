@@ -583,7 +583,8 @@ function openOverlay(innerHTML, viaHistory, extraClass) {
   const ov = document.createElement('div');
   ov.className = 'overlay' + (extraClass ? ' ' + extraClass : ''); ov.id = 'overlay';
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
-  ov.innerHTML = `<div class="overlay-box" tabindex="-1">${innerHTML}</div>`;
+  ov.innerHTML = `<div class="overlay-box" tabindex="-1"><button class="overlay-x" type="button" aria-label="Close">&times;</button>${innerHTML}</div>`;
+  ov.querySelector('.overlay-x').addEventListener('click', () => closeOverlay(true));
   const title = ov.querySelector('.celeb-title');
   if (title) { title.id = 'overlayTitle'; ov.setAttribute('aria-labelledby', 'overlayTitle'); }
   ov.addEventListener('click', e => { if (e.target === ov) closeOverlay(true); });
