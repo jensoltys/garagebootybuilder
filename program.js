@@ -89,23 +89,6 @@
       'Face-down back lift, 8 gentle reps, 2s hold',
       'Dead bug, 6 each side',
       'Stretch: hips, hamstrings, chest, about 3 minutes'
-    ],
-    // Living Room Day: a no-garage routine for a light kettlebell, a pair of light dumbbells
-    // and a step box. Like Mat Day it never counts as a lift, so it never blocks one and never
-    // moves the A-B-C order. Warm up once, do the middle moves twice, stretch once.
-    homeDay: [
-      'Bodyweight squat, 10 to warm up',
-      'Bodyweight glute bridge, 10 to warm up',
-      'Kettlebell goblet squat, 10 (hold the bell at your chest, sit down between your heels)',
-      'Kettlebell Romanian deadlift, 10 (soft knees, push your hips back, keep the bell close to your legs)',
-      'Box step-up, 8 each leg (whole foot on the box, push through that heel, light dumbbells once it’s easy)',
-      'Feet-elevated glute bridge, 12 (heels on the box, kettlebell resting on your hips, squeeze at the top)',
-      'Kettlebell swing, 12 (snap your hips forward, your arms just ride along)',
-      'Lateral step-up, 8 each side (stand beside the box and step up sideways)',
-      'Dumbbell bent-over row, 10 (light dumbbells, hinge forward, pull your elbows back toward your hips)',
-      'Dumbbell overhead press, 10 (light dumbbells, ribs down, press straight up)',
-      'Kettlebell suitcase carry, 30 steps each hand (stand tall and don’t lean toward the bell)',
-      'Stretch: hips, hamstrings, chest, about 3 minutes'
     ]
   };
 })();
